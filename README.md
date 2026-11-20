@@ -4,6 +4,8 @@
 
 ## Установка и запуск
 
+Пошаговый запуск всех частей проекта описан в соседнем репозитории: `meal_backend/docs/LOCAL_DEVELOPMENT.md`. Простая инструкция по работе с админкой находится в [`docs/ADMIN_GUIDE.md`](docs/ADMIN_GUIDE.md).
+
 Нужны Node.js 24.19+ (ветка 24) и npm 11. В корне выполнить `npm ci`, затем `npm run dev`. Админка доступна на `http://localhost:3002`. По умолчанию код dev использует development mocks и изолированное тестовое хранилище. В подготовленном локальном checkout ignored `.env.local` включает real API; этот файл не хранится в Git. Для mock smoke явно установите `$env:VITE_API_MODE='mock'` перед `npm run dev`. Не вводите реальные данные в mock-режиме.
 
 Для работы с реальным API в PowerShell:

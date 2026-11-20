@@ -15,9 +15,9 @@ type Context = {
 const checksum = (character: string) => character.repeat(64);
 const groups = [
     { id: 'database' as const, title: 'База данных', order: 1 },
-    { id: 'backend' as const, title: 'Backend/API', order: 2 },
+    { id: 'backend' as const, title: 'Сервер', order: 2 },
     { id: 'admin' as const, title: 'Админ-панель', order: 3 },
-    { id: 'frontend' as const, title: 'Frontend', order: 4 },
+    { id: 'frontend' as const, title: 'Основное приложение', order: 4 },
 ];
 const cases = [
     {
@@ -25,9 +25,12 @@ const cases = [
         displayCode: 'DB-01',
         group: 'database' as const,
         order: 1,
-        title: 'Базовая инфраструктура PostgreSQL',
-        steps: ['Проверить сетевой контур PostgreSQL.', 'Сверить роли, миграции и стартовые данные.'],
-        expectedResult: 'База доступна только приложению, миграции актуальны, отклонений целостности нет.',
+        title: 'База готова к работе',
+        steps: [
+            'Попросить разработчика проверить, что база отвечает только внутри разрешённого окружения.',
+            'Попросить разработчика подтвердить, что все обновления базы применены и стартовые справочники заполнены.',
+        ],
+        expectedResult: 'Разработчик подтвердил, что база доступна приложению и в ней нет ошибок структуры.',
         source: {
             file: 'meal_backend/docs/DATABASE_TESTING.md',
             anchor: 'базовая-инфраструктура-postgresql',
@@ -39,9 +42,13 @@ const cases = [
         displayCode: 'API-01',
         group: 'backend' as const,
         order: 1,
-        title: 'Регистрация, вход, MFA и сессии',
-        steps: ['Создать пользователя.', 'Выполнить вход и MFA.', 'Проверить обновление и завершение сессии.'],
-        expectedResult: 'Пользователь входит только после обязательных проверок, сессия отзывается сразу.',
+        title: 'Регистрация, вход и дополнительный код (MFA)',
+        steps: [
+            'Создать тестового пользователя.',
+            'Войти с паролем и шестизначным кодом из приложения-аутентификатора.',
+            'Выйти и убедиться, что закрытые страницы больше не открываются.',
+        ],
+        expectedResult: 'Вход завершается только после правильного кода, а после выхода закрытые страницы недоступны.',
         source: {
             file: 'meal_backend/docs/BACKEND_TESTING.md',
             anchor: 'регистрация-вход-mfa-и-сессии',
@@ -53,9 +60,13 @@ const cases = [
         displayCode: 'ADMIN-01',
         group: 'admin' as const,
         order: 1,
-        title: 'Темы и адаптивность',
-        steps: ['Проверить четыре темы.', 'Проверить desktop и узкий viewport.', 'Проверить клавиатурный фокус.'],
-        expectedResult: 'Интерфейс использует только токены дизайн-системы и остаётся доступным.',
+        title: 'Темы и работа на узком экране',
+        steps: [
+            'По очереди включить все четыре темы оформления.',
+            'Сузить окно до ширины телефона и открыть меню.',
+            'Перейти по кнопкам клавишей Tab и убедиться, что выбранный элемент хорошо заметен.',
+        ],
+        expectedResult: 'Текст читается, элементы не накладываются друг на друга, а выбранная тема сохраняется.',
         source: {
             file: 'meal_admin/ADMIN_TESTING.md',
             anchor: 'темы-и-адаптивность',
@@ -67,9 +78,13 @@ const cases = [
         displayCode: 'FRONTEND-01',
         group: 'frontend' as const,
         order: 1,
-        title: 'Общая оболочка и каждый интерактивный элемент',
-        steps: ['Открыть каждый маршрут.', 'Проверить все интерактивные элементы.', 'Проверить состояния ошибок.'],
-        expectedResult: 'Каждый доступный элемент выполняет заявленное действие и объясняет ошибки.',
+        title: 'Основные страницы и действия',
+        steps: [
+            'Открыть каждый доступный раздел основного приложения.',
+            'Нажать доступные кнопки и ссылки по одному разу.',
+            'Для одной страницы воспроизвести ошибку загрузки и проверить подсказку для повторной попытки.',
+        ],
+        expectedResult: 'Каждое действие даёт понятный результат, а ошибка объясняет, что можно сделать дальше.',
         source: {
             file: 'meal_frontend/FRONTEND_TESTING.md',
             anchor: 'общая-оболочка-и-каждый-интерактивный-элемент',
@@ -117,7 +132,7 @@ function workspace(state: MockState) {
     const notTested = count('not_tested');
     return {
         schemaVersion: 1 as const,
-        catalog: { version: '2026-10-29.mock', publishedOn: '2026-10-29' },
+        catalog: { version: '2026-11-20.mock', publishedOn: '2026-11-20' },
         run: run ? { id: String(run.id), createdAt: String(run.created_at) } : null,
         summary: {
             total: projected.length,
@@ -175,7 +190,7 @@ export function acceptanceTestingHandle(c: Context): Response | null {
     if (current.version !== input.expectedVersion) return c.fail(412);
     const now = new Date(c.now).toISOString();
     const run = (c.state.admin.tables.acceptance_test_runs ??= [
-        { id: crypto.randomUUID(), created_at: now, catalog_version: '2026-10-29.mock', version: 1 },
+        { id: crypto.randomUUID(), created_at: now, catalog_version: '2026-11-20.mock', version: 1 },
     ])[0]!;
     const runId = String(run.id);
     const runCreatedAt = String(run.created_at);

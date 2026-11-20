@@ -6,6 +6,7 @@ import {
     adjacentAcceptanceCase,
     filterAcceptanceGroups,
     flattenAcceptanceCases,
+    formatAcceptancePublishedDate,
     groupProgress,
     orderedGroups,
     type AcceptanceResult,
@@ -25,6 +26,10 @@ const result = (status: AcceptanceResult['status'], version = 0): AcceptanceResu
     checkedBy: null,
     checkedAt: null,
     updatedAt: null,
+});
+
+void test('catalog publication date is stable across time zones and contains no invented time', () => {
+    assert.match(formatAcceptancePublishedDate('2026-11-20'), /20 ноября 2026/u);
 });
 
 const workspace = {

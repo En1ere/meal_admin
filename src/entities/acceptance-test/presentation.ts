@@ -71,6 +71,12 @@ export function formatAcceptanceDate(value: string | null | undefined) {
     }).format(new Date(value));
 }
 
+export function formatAcceptancePublishedDate(value: string) {
+    const [year, month, day] = value.split('-').map(Number);
+    if (!year || !month || !day) return value;
+    return new Intl.DateTimeFormat('ru-RU', { dateStyle: 'long' }).format(new Date(year, month - 1, day));
+}
+
 export function checkedByLabel(value: AcceptanceCase['result']['checkedBy']) {
     return value?.displayName?.trim() || value?.login || 'Ещё никто';
 }

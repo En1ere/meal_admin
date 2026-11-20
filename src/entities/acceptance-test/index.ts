@@ -15,6 +15,7 @@ export {
     filterAcceptanceGroups,
     flattenAcceptanceCases,
     formatAcceptanceDate,
+    formatAcceptancePublishedDate,
     groupProgress,
     orderedGroups,
     type AcceptanceFilter,
