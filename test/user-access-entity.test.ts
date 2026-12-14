@@ -14,7 +14,6 @@ void test('user access cache keys isolate staff sessions and workflows', () => {
         'users',
         userId,
     ]);
-    assert.deepEqual(userAccessKeys.freeAi('session-a', userId), ['user-access', 'session-a', 'free-ai', userId]);
     assert.notDeepEqual(
         userAccessKeys.governance('session-a', 'users', userId),
         userAccessKeys.governance('session-b', 'users', userId),

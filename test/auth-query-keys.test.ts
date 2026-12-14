@@ -107,7 +107,6 @@ void test('shared auth owners preserve compatibility identity and critical confi
 void test('production consumers use specialized shared auth owners and compatibility has zero consumers', async () => {
     const criticalConsumers = [
         'src/features/user-governance/governance-actions.tsx',
-        'src/features/user-governance/free-ai-workspace.tsx',
         'src/features/news/news-workspace.tsx',
         'src/features/content/content-workspace.tsx',
         'src/features/review/review-workspace.tsx',
@@ -119,12 +118,12 @@ void test('production consumers use specialized shared auth owners and compatibi
         'src/features/releases/release-sections.tsx',
     ];
     const sources = await Promise.all(criticalConsumers.map((file) => readFile(resolve(file), 'utf8')));
-    assert.equal(sources.length, 11);
+    assert.equal(sources.length, 10);
     for (const source of sources) {
         assert.match(source, /shared\/auth\/critical-confirmation\.js/u);
         assert.doesNotMatch(source, /features\/auth\/access-client|\.\.\/auth\/access-client/u);
     }
-    assert.match(sources[3]!, /shared\/auth\/admin-status\.js/u);
+    assert.match(sources[2]!, /shared\/auth\/admin-status\.js/u);
 
     const [authScreen, unlockScreen, sessionsPanel] = await Promise.all(
         [

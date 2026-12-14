@@ -53,57 +53,17 @@ test('governance unknown outcome only permits exact retry and conflict requires 
     await expect(governance.getByRole('button', { name: 'Проверить последствия', exact: true })).toBeEnabled();
 });
 
-test('Free AI grant reads back exact retry and resets confirmation after conflict', async ({ page }) => {
-    test.setTimeout(90_000);
-    const codes = await enrollAdmin(page);
+test('disabled AI surfaces stay request-free', async ({ page }) => {
+    await enrollAdmin(page);
+    const aiRequests: string[] = [];
+    page.on('request', (request) => {
+        if (/\/api\/v1\/admin\/(?:ai|free-ai\/)/u.test(request.url())) aiRequests.push(request.url());
+    });
+
     await spaNavigate(page, `/admin/users/${userId}`);
-    const freeAi = page.getByRole('heading', { name: 'AI-квота Free' }).locator('xpath=ancestor::section[1]');
-    const available = freeAi
-        .getByText('действий доступно', { exact: true })
-        .locator('xpath=preceding-sibling::strong[1]');
-    const availableBefore = Number(await available.textContent());
-    expect(Number.isFinite(availableBefore)).toBe(true);
-    await confirmCritical(page, codes[0]!, freeAi);
-    await freeAi.getByLabel('Количество действий').fill('23');
-    const reason = freeAi.getByLabel('Причина');
-    await reason.fill('E2E Free AI exact retry');
-    await freeAi.getByRole('button', { name: 'Проверить выдачу', exact: true }).click();
-    await freeAi.getByRole('checkbox', { name: 'Данные проверены' }).check();
-    await armFetchFault(page, {
-        path: `/api/v1/admin/free-ai/users/${userId}/grants`,
-        method: 'POST',
-        status: 503,
-    });
-    await freeAi.getByRole('button', { name: 'Выдать квоту', exact: true }).click();
-    await expect(freeAi.getByRole('status').filter({ hasText: 'Исход выдачи неизвестен' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'AI-квота временно отключена' })).toBeVisible();
 
-    await reason.fill('Изменённый Free AI intent');
-    await freeAi.getByRole('button', { name: 'Проверить выдачу', exact: true }).click();
-    await freeAi.getByRole('checkbox', { name: 'Данные проверены' }).check();
-    await freeAi.getByRole('button', { name: 'Выдать квоту', exact: true }).click();
-    await expect(freeAi.getByRole('status').filter({ hasText: 'Сначала повторите прежний запрос' })).toBeVisible();
-
-    await reason.fill('E2E Free AI exact retry');
-    await freeAi.getByRole('button', { name: 'Проверить выдачу', exact: true }).click();
-    await freeAi.getByRole('checkbox', { name: 'Данные проверены' }).check();
-    await freeAi.getByRole('button', { name: 'Выдать квоту', exact: true }).click();
-    await expect(freeAi.getByRole('status').filter({ hasText: 'Выдано 23 действий' })).toBeVisible();
-    await expect(available).toHaveText(String(availableBefore + 23));
-    await page.reload();
-    await expect(freeAi).toBeVisible();
-    await expect(available).toHaveText(String(availableBefore + 23));
-
-    await freeAi.getByLabel('Количество действий').fill('1');
-    await reason.fill('E2E Free AI conflict refresh');
-    await freeAi.getByRole('button', { name: 'Проверить выдачу', exact: true }).click();
-    await freeAi.getByRole('checkbox', { name: 'Данные проверены' }).check();
-    await armFetchFault(page, {
-        path: `/api/v1/admin/free-ai/users/${userId}/grants`,
-        method: 'POST',
-        status: 409,
-    });
-    await freeAi.getByRole('button', { name: 'Выдать квоту', exact: true }).click();
-    await expect(freeAi.getByRole('status').filter({ hasText: 'изменились и обновлены' })).toBeVisible();
-    await expect(freeAi.getByRole('region', { name: 'Предпросмотр выдачи AI-квоты' })).toHaveCount(0);
-    await expect(freeAi.getByRole('button', { name: 'Проверить выдачу', exact: true })).toBeEnabled();
+    await spaNavigate(page, '/admin/ai');
+    await expect(page.getByRole('heading', { name: 'AI-контур временно отключён' })).toBeVisible();
+    expect(aiRequests).toEqual([]);
 });

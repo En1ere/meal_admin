@@ -1,7 +1,27 @@
-# Meal Admin — правила проекта
+# Карта проекта `meal_admin`
 
-Самостоятельная React/Vite админка. Все исходники здесь; backend и пользовательский frontend — отдельные репозитории. Не импортировать соседние исходники. `design-system` — локальная копия workspace; изменения синхронизировать отдельно и версионировать затронутые пакеты.
+Самостоятельная React/Vite SPA административной панели Meal Planner. Не импортирует исходники соседних `meal_backend` и `meal_frontend`; интеграция только через зафиксированные API-контракты.
 
-Сохранять API-клиент, OpenAPI snapshots, staff roles/grants, MFA и fail-closed операции. Критичное действие: permission check → re-auth/MFA → preview → confirm → execute → audit/readback. Не раскрывать internal notes, персональные данные или payload без grant. Покрывать loading, empty, stale, validation, forbidden, conflict, partial/unknown и provider failure.
+## Структура
 
-Запуск и режимы описаны в README, проверки — TESTs.md. После изменений повышать patch-версию штатным npm version --no-git-tag-version, синхронизировать lock и version-list.md. Результаты QA, временные сборки и секреты не коммитить; QA_OUTPUT_DIR направлять в отдельную папку D:\AITemp. Проверки: npm ci, npm run check, npm run build; browser/E2E результаты разделять на mock и real. Контракты менять только по согласованному backend артефакту и проверять генератор.
+- `src/app` — composition root, providers, router и manifest маршрутов.
+- `src/widgets` — оболочки страниц и межфичевая композиция.
+- `src/features` — административные пользовательские сценарии.
+- `src/entities` — доменные модели, query keys и публичные контракты.
+- `src/shared` — API transport, auth/runtime, storage и общие UI-примитивы.
+- `src/mocks` — адаптеры mock-режима; не production API.
+- `design-system` — локальный npm workspace дизайн-системы.
+- `contracts` — снимки OpenAPI/HTTP для генерации клиента.
+- `test` — unit/contract/architecture tests.
+- `e2e`, `e2e-admin` — browser-сценарии.
+- `scripts` — генераторы и quality gates.
+- `docs` — операторская инструкция и ADR.
+
+## Куда идти дальше
+
+- запуск, режимы и команды — `README.md`;
+- слои и доменные границы — `ARCHITECTURE.md`, `docs/adr/`;
+- ручная приёмка — `ADMIN_TESTING.md`;
+- выпуск и rollback — `DEPLOYMENT.md`;
+- работа оператора — `docs/ADMIN_GUIDE.md`;
+- точный состав автоматических проверок — `package.json`, `.github/workflows/`.

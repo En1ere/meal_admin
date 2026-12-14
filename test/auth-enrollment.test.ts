@@ -23,7 +23,7 @@ await test('TOTP enrollment fails closed on an ambiguous or unsupported URI', ()
         `otpauth://hotp/Meal?secret=${secret}&issuer=Meal%20Planner`,
         `otpauth://user@totp/Meal?secret=${secret}&issuer=Meal%20Planner`,
         `otpauth://totp/?secret=${secret}&issuer=Meal%20Planner`,
-        `otpauth://totp/Meal?secret=WRONG&issuer=Meal%20Planner`,
+        'otpauth://totp/Meal?secret=WRONG&issuer=Meal%20Planner',
         `otpauth://totp/Meal?secret=${secret}&secret=${secret}&issuer=Meal%20Planner`,
         `otpauth://totp/Meal?secret=${secret}&issuer=Other`,
         `otpauth://totp/Meal?secret=${secret}&issuer=Meal%20Planner#fragment`,
@@ -33,7 +33,7 @@ await test('TOTP enrollment fails closed on an ambiguous or unsupported URI', ()
         'not-a-uri',
     ])
         assert.equal(safeOtpAuthUri(value, secret), null, value);
-    assert.equal(safeOtpAuthUri(`otpauth://totp/Meal?secret=&issuer=Meal%20Planner`, ''), null);
+    assert.equal(safeOtpAuthUri('otpauth://totp/Meal?secret=&issuer=Meal%20Planner', ''), null);
 });
 
 await test('recovery codes are copied one per line without transformation', () => {

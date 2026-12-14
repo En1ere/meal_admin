@@ -13,11 +13,6 @@ const cases = [
         css: 'src/features/review/review-workspace.module.css',
         labels: ['Объект', 'До / после исходного действия', 'Сейчас', 'Результат проверки'],
     },
-    {
-        source: 'src/features/user-governance/free-ai-workspace.tsx',
-        css: 'src/features/user-governance/free-ai-workspace.module.css',
-        labels: ['Источник', 'Выдано', 'Доступно', 'Резерв', 'Срок'],
-    },
 ] as const;
 
 for (const item of cases) {

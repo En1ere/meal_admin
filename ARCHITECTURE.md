@@ -20,7 +20,7 @@ Meal Admin развивается как FSD-подобное приложени
 2. `overview`: `/admin`.
 3. `content-workflow`: moderation на `/admin/queues/**`, `/admin/moderation/:id` и catalog compare/merge на `/admin/catalog/:id`; контракты и session-scoped query keys принадлежат одной entity, UI доступен только через feature client API.
 4. `support`: `/admin/support/**`.
-5. `user-governance`: users, sanctions, access и Free AI grants.
+5. `user-governance`: users, sanctions и access; Free AI временно представлен request-free заглушкой.
 6. `billing`: subscription и payment commands. Семейные записи пока остаются generic admin-record: billing API принимает только `users | subscriptions | payments`, поэтому family commands нельзя добавлять без отдельного backend-контракта.
 7. `catalog`: `/admin/catalog/**` и allergens; compare/merge commands принадлежат `content-workflow`.
 8. `content-releases`: releases, achievements, reputation и atomic publication.

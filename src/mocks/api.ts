@@ -14,7 +14,6 @@ import { contentWorkspaceCommand, ContentMockError } from './content-workspace.j
 import type { ContentCommand } from '../entities/content-workflow/index.js';
 import { billingHandle, effectiveMockPlan } from './billing-workspace.js';
 import { reviewWorkspaceCommand, ReviewMockError } from './review-workspace.js';
-import { freeAiHandle } from './free-ai.js';
 import type { ReviewCommand } from '../entities/compliance-review/index.js';
 import { adminUnlocked, adminCriticalUntil, adminVerifyCode } from './admin-auth.js';
 import { contracts, type Principal } from '../shared/api/contracts.generated.js';
@@ -24,7 +23,6 @@ import { releaseWorkspaceCommand, ReleaseMockError } from './release-workspace.j
 import { releaseApi } from './release-api.js';
 import { accountDeletionReviewHandle } from './account-deletion-review.js';
 import { createObservabilityFixture } from './observability.js';
-import { createAdminAiFixture } from './admin-ai.js';
 import { acceptanceTestingHandle } from './acceptance-testing.js';
 import { runtimeSettingsMock } from './runtime-settings.js';
 import {
@@ -109,11 +107,13 @@ export class MockApi {
             const [defaultCode, defaultMessage] = messages[status] ?? messages[500]!;
             const code = customCode ?? defaultCode;
             const message =
-                code === 'ADMIN_CONFIRMATION_REQUIRED'
-                    ? 'Подтвердите критичное действие кодом'
-                    : code === 'ADMIN_LOCKED'
-                      ? 'Подтвердите вход кодом'
-                      : defaultMessage;
+                code === 'AI_TEMPORARILY_DISABLED'
+                    ? 'AI-функциональность временно отключена'
+                    : code === 'ADMIN_CONFIRMATION_REQUIRED'
+                      ? 'Подтвердите критичное действие кодом'
+                      : code === 'ADMIN_LOCKED'
+                        ? 'Подтвердите вход кодом'
+                        : defaultMessage;
             return new HttpResponse(JSON.stringify({ error: { code, message, details: null }, meta: { requestId } }), {
                 status,
                 headers,
@@ -401,8 +401,7 @@ export class MockApi {
                     if (operation.params && !operation.params.safeParse(params).success) return fail(400);
                     if (wirePath === '/api/v1/admin/observability' && request.method === 'GET')
                         return success(createObservabilityFixture(now));
-                    if (wirePath === '/api/v1/admin/ai' && request.method === 'GET')
-                        return success(createAdminAiFixture(now));
+                    if (wirePath === '/api/v1/admin/ai') return fail(503, 'AI_TEMPORARILY_DISABLED');
                     const runtimeSettings = runtimeSettingsMock(state.admin, {
                         method: request.method,
                         path: wirePath,
@@ -615,17 +614,7 @@ export class MockApi {
                             success,
                             fail,
                         });
-                    const freeAiResult = freeAiHandle({
-                        state,
-                        path: wirePath,
-                        method: request.method,
-                        body: parsed?.success ? parsed.data : body,
-                        critical: !!adminCriticalUntil(session, now),
-                        now,
-                        success,
-                        fail,
-                    });
-                    if (freeAiResult) return freeAiResult;
+                    if (wirePath.startsWith('/api/v1/admin/free-ai/')) return fail(503, 'AI_TEMPORARILY_DISABLED');
                     const acceptanceResult = acceptanceTestingHandle({
                         state,
                         path: wirePath,
